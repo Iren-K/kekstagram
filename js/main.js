@@ -1,8 +1,23 @@
-import { createPhotos } from './data.js';
-import { renderThumbnails } from './thumbnails.js';
 import { renderGallery } from './gallery.js';
-import './form.js';
+import { getData, sendData } from './api.js';
+import { showAlert } from './util.js';
+import { setOnFormSubmit, hideModal } from './form.js';
+import { showSuccessMessage, showErrorMessage } from './message.js';
 
-const photos = createPhotos();
-renderGallery(photos);
-renderThumbnails(photos);
+setOnFormSubmit(async (data) => {
+  try {
+    await sendData(data);
+    hideModal();
+    showSuccessMessage();
+  } catch (err) {
+    showErrorMessage();
+  }
+});
+
+getData()
+  .then((data) => {
+    renderGallery(data);
+  })
+  .catch((err) => {
+    showAlert(err.message);
+  });
